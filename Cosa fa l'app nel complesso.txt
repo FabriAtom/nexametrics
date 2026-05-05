@@ -1,0 +1,59 @@
+Cosa fa l'app nel complesso
+Immagina di essere un'azienda che vuole monitorare il proprio business in tempo reale — vendite, utenti, performance del sito. NexaMetrics è lo strumento che mostri al tuo team per vedere tutto in un colpo d'occhio.
+
+Le parti che ha generato
+Frontend React — è quello che vedi nel browser. Legge i dati dal backend tramite Axios (chiamate HTTP) e li mostra come grafici, tabelle, card con numeri. Ogni volta che cambi il filtro date, fa una nuova chiamata API e aggiorna i grafici.
+Backend Laravel — è il "server" che sta dietro. Riceve le richieste del frontend, le valida, interroga il database, e risponde con JSON. Non ha interfaccia visiva — lavora in silenzio.
+Database MySQL — memorizza tutto: utenti, metriche, eventi, report. Laravel ci parla tramite Eloquent ORM, che ti permette di scrivere Metric::where('category', 'revenue')->get() invece di SQL grezzo.
+Autenticazione Sanctum — quando fai login, Laravel ti rilascia un token/cookie. Ogni richiesta successiva lo porta con sé, e Laravel sa chi sei e che ruolo hai (admin, viewer, ecc.).
+
+WebSocket — perché esiste e cosa cambia
+Senza WebSocket, il browser funziona così:
+
+"Ci sono novità?" → server risponde → "Ci sono novità?" → server risponde → ripeti ogni X secondi
+
+Si chiama polling ed è inefficiente — fai richieste anche quando non c'è niente di nuovo.
+Con WebSocket invece si apre un canale bidirezionale persistente tra browser e server. È come una telefonata tenuta aperta: il server parla solo quando ha qualcosa da dire.
+Nel tuo progetto significa che quando nel database arriva un nuovo evento critico — tipo un picco anomalo di errori — il server lo manda immediatamente al browser senza che il browser lo abbia chiesto. Il Live Feed nella sidebar si aggiorna da solo, in tempo reale, senza ricaricare nulla.
+Per un recruiter o un CTO questo dettaglio è importante: dimostra che sai gestire architetture event-driven, non solo il classico request-response.
+
+
+
+
+
+STACK : 
+FRONTEND — /frontend
+- React 18 con TypeScript strict mode attivo
+- Vite 5 come bundler (NO Create React App)
+- Tailwind CSS 3 con design system custom (colori, font, spacing nel tailwind.config.ts)
+- React Router v6 con lazy loading su ogni route
+- TanStack Query (React Query v5) per server state e caching
+- Zustand per client state (user session, UI preferences)
+- Axios con interceptors per auth headers e refresh token automatico
+- Recharts per tutti i grafici (LineChart, BarChart, AreaChart, PieChart)
+- React Hook Form + Zod per validazione form
+- date-fns per manipolazione date
+- clsx + tailwind-merge per classi condizionali
+
+BACKEND — /backend (Laravel 11)
+- Laravel 11 con API-only setup (no Blade views)
+- Laravel Sanctum per autenticazione SPA (cookie-based con CSRF)
+- JWT token per API stateless (fallback mobile)
+- Eloquent ORM con relazioni, scopes, e factories
+- Laravel Echo Server + Pusher per WebSocket real-time
+- Laravel Queues con Redis per job asincroni
+- Laravel Telescope per debugging in development
+- Spatie Laravel Permission per ruoli (admin, manager, viewer)
+- API Resources per trasformazione dati consistente
+- Form Requests per validazione lato server
+
+DATABASE — MySQL 8
+- Schema normalizzato con migrations versionate
+- Indici ottimizzati sulle colonne di filtro frequente
+- Seeders con dati realistici (almeno 10k righe simulate)
+
+TOOLING
+- ESLint + Prettier frontend
+- PHP CS Fixer backend
+- Husky + lint-staged per pre-commit hooks
+- Dotenv separato per development e production
